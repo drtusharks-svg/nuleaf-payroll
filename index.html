@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuleaf Payroll Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F6F0;
+    --paper-card:#FCFBF6;
+    --ink:#1F2A24;
+    --ink-soft:#4B564F;
+    --hairline:#DBDFD3;
+    --hairline-strong:#C7CDBC;
+    --brass:#A8763E;
+    --brass-deep:#8A5F2F;
+    --sage:#5B7B6B;
+    --sage-deep:#43604F;
+    --brick:#A34A3E;
+    --brick-deep:#853B31;
+    --shadow: 0 1px 2px rgba(31,42,36,0.06), 0 4px 14px rgba(31,42,36,0.05);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1180px;margin:0 auto;padding:28px 24px 80px;}
+
+  /* ---------- Header ---------- */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;margin-bottom:6px;
+  }
+  .masthead-left h1{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:30px;
+    margin:0 0 4px 0;
+    letter-spacing:0.2px;
+  }
+  .masthead-left .sub{
+    font-size:12.5px;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:1.4px;font-weight:500;
+  }
+  .masthead-right{display:flex;align-items:center;gap:10px;}
+  .conn-pill{
+    display:flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;padding:6px 10px;border-radius:20px;
+    border:1px solid var(--hairline-strong);
+    color:var(--ink-soft);background:var(--paper-card);
+  }
+  .conn-dot{width:7px;height:7px;border-radius:50%;background:#B7BDAC;}
+  .conn-pill.on .conn-dot{background:var(--sage);}
+  .conn-pill.on{color:var(--sage-deep);border-color:var(--sage);}
+  .gear-btn{
+    width:34px;height:34px;border-radius:8px;border:1px solid var(--hairline-strong);
+    background:var(--paper-card);cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:var(--ink);transition:background .15s;
+  }
+  .gear-btn:hover{background:#EFF0E7;}
+
+  /* ---------- Month/year selector (signature element) ---------- */
+  .sheet-selector{
+    display:flex;align-items:center;gap:10px;margin:18px 0 0 0;
+  }
+  .sheet-selector label{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;text-transform:uppercase;
+    letter-spacing:0.8px;color:var(--ink-soft);
+  }
+  .sheet-selector select{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;
+    border:1px solid var(--hairline-strong);border-radius:7px;
+    padding:8px 12px;background:var(--paper-card);color:var(--ink);
+    min-width:220px;
+  }
+
+  .sheet{
+    background:var(--paper-card);border:1px solid var(--hairline-strong);border-radius:10px;
+    box-shadow:var(--shadow);padding:22px;margin-top:10px;
+  }
+
+  /* ---------- Settings panel ---------- */
+  .settings-panel{
+    background:var(--paper-card);border:1px solid var(--hairline-strong);border-radius:10px;
+    padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow);
+    display:none;
+  }
+  .settings-panel.show{display:block;}
+  .settings-panel h3{margin:0 0 4px 0;font-family:'Source Serif 4',serif;font-size:18px;}
+  .settings-panel p{margin:4px 0 14px 0;font-size:13px;color:var(--ink-soft);line-height:1.5;}
+  .row-input{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  input[type=text], input[type=url], input[type=number], input[type=month], select{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;
+    border:1px solid var(--hairline-strong);border-radius:6px;
+    padding:8px 10px;background:#fff;color:var(--ink);
+  }
+  input[type=text]:focus, input[type=url]:focus, input[type=number]:focus, input[type=month]:focus{
+    outline:2px solid var(--sage);outline-offset:1px;
+  }
+  .url-input{flex:1;min-width:260px;}
+  details.setup{margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  details.setup summary{cursor:pointer;font-weight:600;color:var(--brass-deep);}
+  details.setup ol{padding-left:20px;line-height:1.7;}
+  details.setup code{background:#EFEEE4;padding:1px 5px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+
+  /* ---------- Buttons ---------- */
+  button{font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;}
+  .btn{
+    padding:9px 16px;border-radius:7px;font-size:13.5px;font-weight:600;
+    background:var(--ink);color:#fff;transition:transform .08s, opacity .15s;
+  }
+  .btn:hover{opacity:0.88;}
+  .btn:active{transform:scale(0.98);}
+  .btn.brass{background:var(--brass);}
+  .btn.sage{background:var(--sage-deep);}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hairline-strong);}
+  .btn.ghost:hover{background:#EFF0E7;}
+  .btn.small{padding:6px 11px;font-size:12px;}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .icon-btn{
+    width:28px;height:28px;border-radius:6px;background:transparent;color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;border:1px solid transparent;
+  }
+  .icon-btn:hover{background:#EFF0E7;border-color:var(--hairline-strong);}
+  .icon-btn.danger:hover{background:#F6E8E6;color:var(--brick-deep);}
+
+  /* ---------- Table ---------- */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:980px;}
+  thead th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-soft);
+    border-bottom:1.5px solid var(--ink);padding:0 10px 10px 10px;font-weight:500;
+  }
+  tbody td{padding:10px;border-bottom:1px solid var(--hairline);vertical-align:middle;}
+  tbody tr:hover{background:#F7F8F1;}
+  .no-col{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);width:34px;}
+  .name-cell .nm{font-weight:600;}
+  .name-cell .tag{
+    display:inline-block;margin-top:3px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    color:var(--sage-deep);background:#EAF0EA;padding:1px 6px;border-radius:9px;
+  }
+  .num-input{width:64px;text-align:right;padding:6px 8px;}
+  .num-input.wide{width:78px;}
+  .time-input{width:98px;text-align:center;padding:6px 8px;font-family:'IBM Plex Mono',monospace;}
+  .rupee{font-family:'IBM Plex Mono',monospace;}
+  td.total-pay{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--sage-deep);white-space:nowrap;}
+  td.deduction{font-family:'IBM Plex Mono',monospace;color:var(--brick-deep);font-size:11.5px;}
+  .row-actions{display:flex;gap:4px;}
+  tfoot td{padding-top:14px;border-bottom:none;}
+
+  /* ---------- Add employee row ---------- */
+  .add-row{
+    display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;
+    border-top:1px dashed var(--hairline-strong);
+  }
+
+  /* ---------- Footer action bar ---------- */
+  .actionbar{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    margin-top:22px;padding-top:18px;border-top:2px solid var(--ink);flex-wrap:wrap;
+  }
+  .month-picker{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);}
+  .totals{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);}
+  .totals b{color:var(--ink);}
+  .save-label{font-family:'Source Serif 4',serif;font-size:15px;color:var(--ink);}
+  .save-label b{color:var(--brass-deep);}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(31,42,36,0.42);display:none;
+    align-items:center;justify-content:center;z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--paper-card);border-radius:12px;padding:26px;width:340px;
+    box-shadow:0 12px 40px rgba(31,42,36,0.25);
+  }
+  .modal h3{margin:0 0 14px 0;font-family:'Source Serif 4',serif;font-size:19px;}
+  .field{margin-bottom:13px;}
+  .field label{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+  .field input{width:100%;padding:9px 10px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+
+  /* ---------- Stamp ---------- */
+  .stamp-wrap{position:fixed;bottom:24px;right:24px;z-index:60;pointer-events:none;}
+  .stamp{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;
+    background:var(--sage-deep);color:#fff;padding:12px 18px;border-radius:8px;
+    box-shadow:0 8px 24px rgba(67,96,79,0.35);
+    opacity:0;transform:translateY(10px) rotate(-2deg) scale(0.9);
+    transition:opacity .25s, transform .25s;
+  }
+  .stamp.show{opacity:1;transform:translateY(0) rotate(-2deg) scale(1);}
+  .toast{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;
+    background:var(--brick-deep);color:#fff;padding:10px 16px;border-radius:8px;
+    box-shadow:0 8px 24px rgba(133,59,49,0.35);
+    opacity:0;transform:translateY(10px);transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  .empty-state{padding:40px 10px;text-align:center;color:var(--ink-soft);}
+  .empty-state .glyph{font-size:26px;margin-bottom:8px;}
+
+  @media (max-width: 720px){
+    .masthead{flex-direction:column;align-items:flex-start;gap:10px;}
+    .actionbar{flex-direction:column;align-items:stretch;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="masthead">
+    <div class="masthead-left">
+      <h1>Nuleaf Payroll Register</h1>
+      <div class="sub">Monthly staff salary ledger</div>
+    </div>
+    <div class="masthead-right">
+      <div class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connText">Not connected</span></div>
+      <button class="gear-btn" id="gearBtn" title="Connect a Google Sheet">⚙</button>
+    </div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <h3>Connect a Google Sheet</h3>
+    <p>Paste the Apps Script Web App URL for the Google Sheet that should store this clinic's monthly payroll. Each month you generate becomes its own sheet tab; employee records live in a shared "Employees" tab.</p>
+    <div class="row-input">
+      <input type="url" id="scriptUrlInput" class="url-input" placeholder="https://script.google.com/macros/s/…/exec">
+      <button class="btn brass" id="connectBtn">Connect</button>
+      <button class="btn ghost" id="disconnectBtn" style="display:none;">Disconnect</button>
+    </div>
+    <details class="setup">
+      <summary>First time? Set up the Google Sheet (2 minutes)</summary>
+      <ol>
+        <li>Open (or create) the Google Sheet you want to use as the payroll record.</li>
+        <li>Go to <b>Extensions → Apps Script</b>.</li>
+        <li>Delete any starter code, then paste in the contents of <code>google-apps-script.gs</code> (provided alongside this app).</li>
+        <li>Click <b>Deploy → New deployment</b>. Choose type <b>Web app</b>.</li>
+        <li>Set "Execute as" to <b>Me</b> and "Who has access" to <b>Anyone</b>, then click <b>Deploy</b> and authorize it.</li>
+        <li>Copy the Web App URL it gives you and paste it above, then click <b>Connect</b>.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="sheet-selector">
+    <label>Viewing sheet</label>
+    <select id="sheetSelect"></select>
+  </div>
+
+  <div class="sheet">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="no-col">No.</th>
+            <th style="min-width:150px;">Employee</th>
+            <th>Basic Pay</th>
+            <th>Absent / Total</th>
+            <th>Overtime (hh:mm)</th>
+            <th>HT Bonus</th>
+            <th>Late (hh:mm)</th>
+            <th>Deductions</th>
+            <th>Total Pay</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="empRows"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="glyph">— ∅ —</div>
+        No employees on this ledger yet. Add the first one below.
+      </div>
+    </div>
+
+    <div class="add-row">
+      <button class="btn ghost" id="addEmpBtn">+ Add Employee</button>
+      <span style="font-size:12px;color:var(--ink-soft);">Adds to the shared employee record — carries into every month.</span>
+    </div>
+
+    <div class="actionbar">
+      <div class="month-picker">
+        <span>Salary sheet for</span>
+        <input type="month" id="monthInput">
+        <button class="btn ghost small" id="loadMonthBtn">Load this month's data</button>
+      </div>
+      <div class="totals" id="totalsLine"></div>
+    </div>
+    <div class="actionbar" style="border-top:none;padding-top:0;margin-top:10px;">
+      <div class="save-label" id="saveLabel"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn ghost" id="exportBtn">Export File</button>
+        <button class="btn sage" id="saveSheetsBtn">Save to Sheets</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add / Edit employee modal -->
+<div class="overlay" id="empOverlay">
+  <div class="modal">
+    <h3 id="empModalTitle">Add Employee</h3>
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="empNameInput" placeholder="e.g. Priyanka">
+    </div>
+    <div class="field">
+      <label>Basic Pay (₹ / month)</label>
+      <input type="number" id="empBasicInput" placeholder="e.g. 15000">
+    </div>
+    <div class="field">
+      <label>Working hours / day</label>
+      <input type="number" id="empHoursInput" value="9">
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="empCancelBtn">Cancel</button>
+      <button class="btn brass" id="empSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm remove modal -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <h3>Remove employee?</h3>
+    <p style="font-size:13.5px;color:var(--ink-soft);" id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="confirmCancelBtn">Cancel</button>
+      <button class="btn" style="background:var(--brick-deep);" id="confirmRemoveBtn">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="stamp-wrap">
+  <div class="stamp" id="stampMsg"></div>
+  <div class="toast" id="toastMsg" style="margin-top:8px;"></div>
+</div>
+
+<script>
+(function(){
+  const fmt = n => '₹' + (Math.round((n||0)*100)/100).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const uid = () => 'e' + Math.random().toString(36).slice(2,10);
+
+  const seedEmployees = [
+    {id:uid(), name:'Rutuja', basicPay:17000, workHoursPerDay:9},
+    {id:uid(), name:'Shubhangi', basicPay:11500, workHoursPerDay:9},
+    {id:uid(), name:'Ashwini', basicPay:17000, workHoursPerDay:9},
+    {id:uid(), name:'Renuka Maushi', basicPay:7600, workHoursPerDay:9},
+    {id:uid(), name:'Kazi Maushi', basicPay:10000, workHoursPerDay:9},
+    {id:uid(), name:'Almas', basicPay:20000, workHoursPerDay:9},
+    {id:uid(), name:'Tanisha', basicPay:7000, workHoursPerDay:5},
+    {id:uid(), name:'Sanskruti', basicPay:7000, workHoursPerDay:5},
+  ];
+
+  const state = {
+    scriptUrl:'',
+    connected:false,
+    employees: seedEmployees,
+    drafts: {},
+    months: [],
+    activeTab:'employees',
+    monthLoadedName:null,
+  };
+
+  const MONTH_HEADERS = ['Sl No','Name','Total Days','Present Days','Absents','Basic Pay','Salary Per Day','Absent Deduction','Work Hours Per Day','Per Hour Salary','Overtime Hours','Overtime Pay','HT Bonus','Late Hours','Late Penalty','Total Pay'];
+
+  function daysInMonth(year, month1to12){ return new Date(year, month1to12, 0).getDate(); }
+
+  function currentMonthValue(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  }
+
+  function monthLabel(value){
+    const [y,m] = value.split('-').map(Number);
+    const d = new Date(y, m-1, 1);
+    return d.toLocaleString('en-US', {month:'long'}) + ' ' + y;
+  }
+
+  function timeToHours(t){
+    if(!t) return 0;
+    const parts = String(t).split(':');
+    const h = Number(parts[0])||0;
+    const m = Number(parts[1])||0;
+    return h + m/60;
+  }
+
+  function hoursToTime(h){
+    h = Number(h)||0;
+    let hh = Math.floor(h);
+    let mm = Math.round((h-hh)*60);
+    if(mm===60){ hh+=1; mm=0; }
+    return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+  }
+
+  function ensureDraft(emp){
+    if(!state.drafts[emp.id]){
+      const [y,m] = document.getElementById('monthInput').value.split('-').map(Number);
+      state.drafts[emp.id] = {
+        totalDays: daysInMonth(y,m),
+        absents: 0,
+        overtimeTime: '00:00',
+        htBonus: 0,
+        lateTime: '00:00',
+      };
+    }
+    return state.drafts[emp.id];
+  }
+
+  function computeRow(emp){
+    const d = ensureDraft(emp);
+    const totalDays = Number(d.totalDays)||0;
+    const absents = Number(d.absents)||0;
+    const presentDays = totalDays - absents;
+    const salaryPerDay = totalDays>0 ? emp.basicPay/totalDays : 0;
+    const absentDeduction = salaryPerDay*absents;
+    const perHourSalary = emp.workHoursPerDay>0 ? salaryPerDay/emp.workHoursPerDay : 0;
+    const overtimeHours = timeToHours(d.overtimeTime);
+    const overtimePay = overtimeHours*perHourSalary;
+    const htBonus = Number(d.htBonus)||0;
+    const lateHours = timeToHours(d.lateTime);
+    const latePenalty = lateHours*perHourSalary;
+    const totalPay = emp.basicPay + htBonus + overtimePay - absentDeduction - latePenalty;
+    return {totalDays, absents, presentDays, salaryPerDay, absentDeduction, perHourSalary, overtimeHours, overtimePay, htBonus, lateHours, latePenalty, totalPay};
+  }
+
+  // ---------- API ----------
+  async function callApi(action, payload){
+    if(!state.scriptUrl) throw new Error('not-connected');
+    const res = await fetch(state.scriptUrl, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({action}, payload||{}))
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    return data;
+  }
+
+  async function syncEmployeesToSheet(){
+    if(!state.connected) return;
+    try{
+      await callApi('saveEmployees', {employees: state.employees});
+    }catch(err){ showToast('Could not sync employee list: ' + err.message); }
+  }
+
+  async function connect(){
+    const url = document.getElementById('scriptUrlInput').value.trim();
+    if(!url){ showToast('Paste a Web App URL first'); return; }
+    state.scriptUrl = url;
+    const btn = document.getElementById('connectBtn');
+    btn.disabled = true; btn.textContent = 'Connecting…';
+    try{
+      const data = await callApi('init', {});
+      state.connected = true;
+      if(data.employees && data.employees.length){
+        state.employees = data.employees.map(e => ({id: e.id || uid(), name:e.name, basicPay:Number(e.basicPay)||0, workHoursPerDay:Number(e.workHoursPerDay)||9}));
+        state.drafts = {};
+      } else {
+        await syncEmployeesToSheet();
+      }
+      state.months = data.months || [];
+      renderConn();
+      renderTabs();
+      renderTable();
+      document.getElementById('disconnectBtn').style.display = 'inline-block';
+      showStamp('Connected');
+    }catch(err){
+      showToast('Connection failed: ' + err.message);
+      state.connected = false; state.scriptUrl='';
+      renderConn();
+    }finally{
+      btn.disabled=false; btn.textContent='Connect';
+    }
+  }
+
+  function disconnect(){
+    state.connected=false; state.scriptUrl=''; state.months=[];
+    document.getElementById('scriptUrlInput').value='';
+    document.getElementById('disconnectBtn').style.display='none';
+    renderConn(); renderTabs();
+  }
+
+  // ---------- Rendering ----------
+  function renderConn(){
+    const pill = document.getElementById('connPill');
+    const text = document.getElementById('connText');
+    if(state.connected){
+      pill.classList.add('on');
+      text.textContent = 'Connected';
+    } else {
+      pill.classList.remove('on');
+      text.textContent = 'Not connected';
+    }
+  }
+
+  function renderTabs(){
+    const select = document.getElementById('sheetSelect');
+    const prevValue = select.value;
+    select.innerHTML = '';
+    const empOpt = document.createElement('option');
+    empOpt.value = 'employees';
+    empOpt.textContent = 'Employees (master list)';
+    select.appendChild(empOpt);
+    state.months.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      select.appendChild(opt);
+    });
+    select.value = state.months.includes(state.activeTab) || state.activeTab==='employees' ? state.activeTab : (prevValue || 'employees');
+  }
+
+  async function onSheetSelectChange(){
+    const select = document.getElementById('sheetSelect');
+    const name = select.value;
+    state.activeTab = name;
+    if(name === 'employees') return;
+    try{
+      const data = await callApi('getMonthSheet', {sheetName:name});
+      applyMonthRowsToDrafts(data.rows||[]);
+      renderTable();
+      showStamp('Loaded ' + name);
+    }catch(err){ showToast('Could not load: ' + err.message); }
+  }
+
+  function applyMonthRowsToDrafts(rows){
+    rows.forEach(r => {
+      const emp = state.employees.find(e => e.name === r['Name']);
+      if(!emp) return;
+      state.drafts[emp.id] = {
+        totalDays: Number(r['Total Days'])||30,
+        absents: Number(r['Absents'])||0,
+        overtimeTime: hoursToTime(Number(r['Overtime Hours'])||0),
+        htBonus: Number(r['HT Bonus'])||0,
+        lateTime: hoursToTime(Number(r['Late Hours'])||0),
+      };
+      if(r['Basic Pay']) emp.basicPay = Number(r['Basic Pay']);
+    });
+  }
+
+  function renderTable(){
+    const tbody = document.getElementById('empRows');
+    tbody.innerHTML = '';
+    document.getElementById('emptyState').style.display = state.employees.length ? 'none':'block';
+    let totalPayout = 0;
+    state.employees.forEach((emp, idx) => {
+      const c = computeRow(emp);
+      const d = ensureDraft(emp);
+      totalPayout += c.totalPay;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="no-col">${String(idx+1).padStart(2,'0')}</td>
+        <td class="name-cell">
+          <div class="nm">${escapeHtml(emp.name)}</div>
+          <div class="tag">${emp.workHoursPerDay}h/day · ${fmt(emp.basicPay)}</div>
+        </td>
+        <td><input type="number" class="num-input wide basic-input" data-id="${emp.id}" value="${emp.basicPay}"></td>
+        <td>
+          <input type="number" class="num-input absents-input" data-id="${emp.id}" value="${c.absents}" title="Absent days">
+          <span style="color:var(--ink-soft);font-size:11px;"> / </span>
+          <input type="number" class="num-input totaldays-input" data-id="${emp.id}" value="${c.totalDays}" title="Total days in month">
+        </td>
+        <td><input type="time" class="time-input ot-input" data-id="${emp.id}" value="${d.overtimeTime}"></td>
+        <td><input type="number" class="num-input htb-input" data-id="${emp.id}" value="${c.htBonus}"></td>
+        <td><input type="time" class="time-input late-input" data-id="${emp.id}" value="${d.lateTime}"></td>
+        <td class="deduction">−${fmt(c.absentDeduction + c.latePenalty)}</td>
+        <td class="total-pay">${fmt(c.totalPay)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" data-id="${emp.id}" title="Edit / change basic pay">✎</button>
+            <button class="icon-btn danger remove-btn" data-id="${emp.id}" title="Remove employee">✕</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('totalsLine').innerHTML = `${state.employees.length} employees · Total payout <b>${fmt(totalPayout)}</b>`;
+    attachRowListeners();
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function attachRowListeners(){
+    document.querySelectorAll('.basic-input').forEach(el => el.onchange = e => {
+      const emp = state.employees.find(x=>x.id===e.target.dataset.id);
+      emp.basicPay = Number(e.target.value)||0;
+      renderTable(); syncEmployeesToSheet();
+    });
+    document.querySelectorAll('.absents-input').forEach(el => el.onchange = e => {
+      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
+      state.drafts[e.target.dataset.id].absents = Number(e.target.value)||0;
+      renderTable();
+    });
+    document.querySelectorAll('.totaldays-input').forEach(el => el.onchange = e => {
+      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
+      state.drafts[e.target.dataset.id].totalDays = Number(e.target.value)||30;
+      renderTable();
+    });
+    document.querySelectorAll('.ot-input').forEach(el => el.onchange = e => {
+      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
+      state.drafts[e.target.dataset.id].overtimeTime = e.target.value || '00:00';
+      renderTable();
+    });
+    document.querySelectorAll('.htb-input').forEach(el => el.onchange = e => {
+      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
+      state.drafts[e.target.dataset.id].htBonus = Number(e.target.value)||0;
+      renderTable();
+    });
+    document.querySelectorAll('.late-input').forEach(el => el.onchange = e => {
+      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
+      state.drafts[e.target.dataset.id].lateTime = e.target.value || '00:00';
+      renderTable();
+    });
+    document.querySelectorAll('.edit-btn').forEach(el => el.onclick = e => openEditModal(e.target.dataset.id));
+    document.querySelectorAll('.remove-btn').forEach(el => el.onclick = e => openConfirmRemove(e.target.dataset.id));
+  }
+
+  // ---------- Add / Edit employee modal ----------
+  let editingId = null;
+  function openAddModal(){
+    editingId = null;
+    document.getElementById('empModalTitle').textContent = 'Add Employee';
+    document.getElementById('empNameInput').value = '';
+    document.getElementById('empBasicInput').value = '';
+    document.getElementById('empHoursInput').value = 9;
+    document.getElementById('empOverlay').classList.add('show');
+    document.getElementById('empNameInput').focus();
+  }
+  function openEditModal(id){
+    editingId = id;
+    const emp = state.employees.find(e=>e.id===id);
+    document.getElementById('empModalTitle').textContent = 'Edit Employee';
+    document.getElementById('empNameInput').value = emp.name;
+    document.getElementById('empBasicInput').value = emp.basicPay;
+    document.getElementById('empHoursInput').value = emp.workHoursPerDay;
+    document.getElementById('empOverlay').classList.add('show');
+  }
+  function closeEmpModal(){ document.getElementById('empOverlay').classList.remove('show'); }
+  function saveEmpModal(){
+    const name = document.getElementById('empNameInput').value.trim();
+    const basic = Number(document.getElementById('empBasicInput').value)||0;
+    const hours = Number(document.getElementById('empHoursInput').value)||9;
+    if(!name){ showToast('Enter a name'); return; }
+    if(editingId){
+      const emp = state.employees.find(e=>e.id===editingId);
+      emp.name=name; emp.basicPay=basic; emp.workHoursPerDay=hours;
+      showStamp('Updated ' + name);
+    } else {
+      state.employees.push({id:uid(), name, basicPay:basic, workHoursPerDay:hours});
+      showStamp('Added ' + name);
+    }
+    closeEmpModal();
+    renderTable();
+    syncEmployeesToSheet();
+  }
+
+  // ---------- Remove confirm ----------
+  let removingId = null;
+  function openConfirmRemove(id){
+    removingId = id;
+    const emp = state.employees.find(e=>e.id===id);
+    document.getElementById('confirmText').textContent = `This removes ${emp.name} from the shared employee record. Past generated month sheets are not affected.`;
+    document.getElementById('confirmOverlay').classList.add('show');
+  }
+  function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('show'); }
+  function doRemove(){
+    const emp = state.employees.find(e=>e.id===removingId);
+    state.employees = state.employees.filter(e=>e.id!==removingId);
+    delete state.drafts[removingId];
+    closeConfirm();
+    renderTable();
+    syncEmployeesToSheet();
+    showStamp('Removed ' + (emp?emp.name:''));
+  }
+
+  // ---------- Build this month's rows ----------
+  function buildMonthRows(){
+    return state.employees.map((emp, idx) => {
+      const c = computeRow(emp);
+      return {
+        'Sl No': idx+1,
+        'Name': emp.name,
+        'Total Days': c.totalDays,
+        'Present Days': c.presentDays,
+        'Absents': c.absents,
+        'Basic Pay': emp.basicPay,
+        'Salary Per Day': Math.round(c.salaryPerDay*100)/100,
+        'Absent Deduction': Math.round(c.absentDeduction*100)/100,
+        'Work Hours Per Day': emp.workHoursPerDay,
+        'Per Hour Salary': Math.round(c.perHourSalary*100)/100,
+        'Overtime Hours': c.overtimeHours,
+        'Overtime Pay': Math.round(c.overtimePay*100)/100,
+        'HT Bonus': c.htBonus,
+        'Late Hours': c.lateHours,
+        'Late Penalty': Math.round(c.latePenalty*100)/100,
+        'Total Pay': Math.round(c.totalPay*100)/100,
+      };
+    });
+  }
+
+  function renderSaveLabel(){
+    const monthVal = document.getElementById('monthInput').value;
+    const label = document.getElementById('saveLabel');
+    if(!monthVal){ label.innerHTML = ''; return; }
+    label.innerHTML = `Save <b>${monthLabel(monthVal)}</b>'s Salary Sheet`;
+  }
+
+  // ---------- Save to Google Sheets ----------
+  async function saveToSheets(){
+    const monthVal = document.getElementById('monthInput').value;
+    if(!monthVal){ showToast('Pick a month first'); return; }
+    if(!state.connected){ showToast('Connect a Google Sheet first (⚙ Settings)'); return; }
+    const sheetName = monthLabel(monthVal);
+    const rows = buildMonthRows();
+
+    const btn = document.getElementById('saveSheetsBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try{
+      await syncEmployeesToSheet();
+      const data = await callApi('generateMonth', {sheetName, rows});
+      if(!state.months.includes(sheetName)) state.months.push(sheetName);
+      state.activeTab = sheetName;
+      renderTabs();
+      showStamp('Saved: ' + sheetName);
+      if(data.sheetUrl) window.__lastSheetUrl = data.sheetUrl;
+    }catch(err){
+      showToast('Could not save: ' + err.message);
+    }finally{
+      btn.disabled=false; btn.textContent='Save to Sheets';
+    }
+  }
+
+  // ---------- Export a local file ----------
+  function exportFile(){
+    const monthVal = document.getElementById('monthInput').value;
+    if(!monthVal){ showToast('Pick a month first'); return; }
+    const sheetName = monthLabel(monthVal);
+    const rows = buildMonthRows();
+    const headers = MONTH_HEADERS;
+    const lines = [headers.join(',')];
+    rows.forEach(r => lines.push(headers.map(h => r[h]).join(',')));
+    const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = sheetName.replace(' ','_') + '_payroll.csv';
+    a.click();
+    showStamp('Exported: ' + sheetName);
+  }
+
+  async function loadThisMonth(){
+    if(!state.connected){ showToast('Connect a Google Sheet first'); return; }
+    const monthVal = document.getElementById('monthInput').value;
+    const sheetName = monthLabel(monthVal);
+    try{
+      const data = await callApi('getMonthSheet', {sheetName});
+      if(!data.rows || !data.rows.length){ showToast('No sheet found for ' + sheetName + ' yet'); return; }
+      applyMonthRowsToDrafts(data.rows);
+      state.activeTab = sheetName;
+      renderTabs();
+      renderTable();
+      showStamp('Loaded ' + sheetName);
+    }catch(err){ showToast('Could not load: ' + err.message); }
+  }
+
+  // ---------- Toast / stamp ----------
+  let stampTimer, toastTimer;
+  function showStamp(msg){
+    const el = document.getElementById('stampMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(stampTimer);
+    stampTimer = setTimeout(()=>el.classList.remove('show'), 2600);
+  }
+  function showToast(msg){
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove('show'), 3400);
+  }
+
+  // ---------- Wire up ----------
+  document.getElementById('gearBtn').onclick = () => document.getElementById('settingsPanel').classList.toggle('show');
+  document.getElementById('connectBtn').onclick = connect;
+  document.getElementById('disconnectBtn').onclick = disconnect;
+  document.getElementById('addEmpBtn').onclick = openAddModal;
+  document.getElementById('empCancelBtn').onclick = closeEmpModal;
+  document.getElementById('empSaveBtn').onclick = saveEmpModal;
+  document.getElementById('confirmCancelBtn').onclick = closeConfirm;
+  document.getElementById('confirmRemoveBtn').onclick = doRemove;
+  document.getElementById('sheetSelect').onchange = onSheetSelectChange;
+  document.getElementById('saveSheetsBtn').onclick = saveToSheets;
+  document.getElementById('exportBtn').onclick = exportFile;
+  document.getElementById('loadMonthBtn').onclick = loadThisMonth;
+  document.getElementById('monthInput').value = currentMonthValue();
+  document.getElementById('monthInput').onchange = () => { state.drafts = {}; renderTable(); renderSaveLabel(); };
+
+  renderConn();
+  renderTabs();
+  renderTable();
+  renderSaveLabel();
+
+  // ---------- Default connection ----------
+  const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz8mpY8J8w3mBjsZsVU6Pr6v1z3XEH1vLh6R7wRbuYBM34UTNk0ULh_MTt430nGsFvT5A/exec';
+  if(DEFAULT_SCRIPT_URL){
+    document.getElementById('scriptUrlInput').value = DEFAULT_SCRIPT_URL;
+    connect();
+  }
+})();
+</script>
+</body>
+</html>
