@@ -150,7 +150,7 @@
   }
   .num-input{width:64px;text-align:right;padding:6px 8px;}
   .num-input.wide{width:78px;}
-  .time-input{width:98px;text-align:center;padding:6px 8px;font-family:'IBM Plex Mono',monospace;}
+  .time-input{width:88px;text-align:center;padding:6px 6px;font-family:'IBM Plex Mono',monospace;}
   .rupee{font-family:'IBM Plex Mono',monospace;}
   td.total-pay{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--sage-deep);white-space:nowrap;}
   td.deduction{font-family:'IBM Plex Mono',monospace;color:var(--brick-deep);font-size:11.5px;}
@@ -403,6 +403,21 @@
     return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
   }
 
+  // Accepts free-typed duration entries like "36", "36:30", "9:5" and
+  // normalizes them to "H:MM". Unlike a native time picker, this allows
+  // any number of hours (e.g. 36 hrs overtime, 50 hrs late), since these
+  // are durations, not clock times. Returns null if the text can't be
+  // parsed as a duration at all.
+  function normalizeTimeInput(v){
+    if(v===undefined || v===null || String(v).trim()==='') return '0:00';
+    const s = String(v).trim();
+    const m = s.match(/^(\d{1,4})(?::([0-5]?\d))?$/);
+    if(!m) return null;
+    const h = parseInt(m[1],10)||0;
+    const mm = m[2]!==undefined ? parseInt(m[2],10) : 0;
+    return String(h) + ':' + String(mm).padStart(2,'0');
+  }
+
   function ensureDraft(emp){
     if(!state.drafts[emp.id]){
       const [y,m] = document.getElementById('monthInput').value.split('-').map(Number);
@@ -571,9 +586,9 @@
           <span style="color:var(--ink-soft);font-size:11px;"> / </span>
           <input type="number" class="num-input totaldays-input" data-id="${emp.id}" value="${c.totalDays}" title="Total days in month">
         </td>
-        <td><input type="time" class="time-input ot-input" data-id="${emp.id}" value="${d.overtimeTime}"></td>
+        <td><input type="text" inputmode="numeric" placeholder="hh:mm" class="time-input ot-input" data-id="${emp.id}" value="${d.overtimeTime}"></td>
         <td><input type="number" class="num-input htb-input" data-id="${emp.id}" value="${c.htBonus}"></td>
-        <td><input type="time" class="time-input late-input" data-id="${emp.id}" value="${d.lateTime}"></td>
+        <td><input type="text" inputmode="numeric" placeholder="hh:mm" class="time-input late-input" data-id="${emp.id}" value="${d.lateTime}"></td>
         <td class="deduction">−${fmt(c.absentDeduction + c.latePenalty)}</td>
         <td class="total-pay">${fmt(c.totalPay)}</td>
         <td>
@@ -610,8 +625,15 @@
       renderTable();
     });
     document.querySelectorAll('.ot-input').forEach(el => el.onchange = e => {
-      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
-      state.drafts[e.target.dataset.id].overtimeTime = e.target.value || '00:00';
+      const id = e.target.dataset.id;
+      ensureDraft(state.employees.find(x=>x.id===id));
+      const norm = normalizeTimeInput(e.target.value);
+      if(norm===null){
+        showToast('Enter overtime as hh:mm, e.g. 36:30');
+        e.target.value = state.drafts[id].overtimeTime;
+        return;
+      }
+      state.drafts[id].overtimeTime = norm;
       renderTable();
     });
     document.querySelectorAll('.htb-input').forEach(el => el.onchange = e => {
@@ -620,8 +642,15 @@
       renderTable();
     });
     document.querySelectorAll('.late-input').forEach(el => el.onchange = e => {
-      ensureDraft(state.employees.find(x=>x.id===e.target.dataset.id));
-      state.drafts[e.target.dataset.id].lateTime = e.target.value || '00:00';
+      const id = e.target.dataset.id;
+      ensureDraft(state.employees.find(x=>x.id===id));
+      const norm = normalizeTimeInput(e.target.value);
+      if(norm===null){
+        showToast('Enter late hours as hh:mm, e.g. 50:00');
+        e.target.value = state.drafts[id].lateTime;
+        return;
+      }
+      state.drafts[id].lateTime = norm;
       renderTable();
     });
     document.querySelectorAll('.edit-btn').forEach(el => el.onclick = e => openEditModal(e.target.dataset.id));
